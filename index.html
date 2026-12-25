@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="theme-color" content="#040814" />
+<meta name="format-detection" content="telephone=no" />
+<title>致朋友 王荣嘉 · 2026 圣诞奇境</title>
+<meta property="og:title" content="致朋友 王荣嘉 · 2026 圣诞奇境" />
+<meta property="og:description" content="致朋友 王荣嘉 · 圣诞快乐！愿你新的一年自由闪耀、惊喜不断" />
+<meta name="description" content="致朋友 王荣嘉 · 圣诞快乐！愿你新的一年自由闪耀、惊喜不断" />
+<style>
+  /* ========================================================================
+   * Apple System / visionOS Liquid Glass Design Language
+   * ======================================================================== */
+  :root {
+    --apple-glass: rgba(28, 34, 48, 0.48);
+    --apple-glass-deep: rgba(20, 25, 38, 0.78);
+    --apple-glass-hover: rgba(48, 56, 74, 0.62);
+    --apple-border: rgba(255, 255, 255, 0.18);
+    --apple-border-strong: rgba(255, 255, 255, 0.34);
+    --apple-specular: inset 0 0.5px 0 rgba(255, 255, 255, 0.36);
+    --accent-gold: #f6d58e;
+    --accent-blue: #64b5ff;
+    --label-primary: rgba(255, 255, 255, 0.96);
+    --label-secondary: rgba(235, 238, 245, 0.72);
+    --label-tertiary: rgba(235, 238, 245, 0.52);
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --sf: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", "Noto Sans SC", sans-serif;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; height: 100dvh; overflow: hidden;
+    background: #040814; color: var(--label-primary); font-family: var(--sf);
+    -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; overscroll-behavior: none;
+  }
+
+  #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #stage:active { cursor: grabbing; }
+  #stage.decor-mode { cursor: crosshair; }
+
+  .vignette {
+    position: fixed; inset: 0; pointer-events: none; z-index: 2;
+    background: radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 56%, rgba(2,5,14,0.44) 100%);
+  }
+
+  .ui-layer { position: fixed; inset: 0; pointer-events: none; z-index: 10; transition: opacity 0.4s cubic-bezier(.22,1,.36,1); }
+  .ui-layer.zen-hidden .hide-in-zen { opacity: 0 !important; pointer-events: none !important; transform: translateY(-8px); }
+  .ui-layer.zen-hidden .dock-wrap.hide-in-zen { transform: translateX(-50%) translateY(20px); }
+
+  #mainTreeChrome { transition: opacity 0.4s ease; }
+  #mainTreeChrome.in-portal { opacity: 0; pointer-events: none; }
+  #mainTreeChrome.in-portal * { pointer-events: none !important; }
+
+  /* Reusable Apple Liquid Glass Surface */
+  .glass-surface {
+    background: var(--apple-glass);
+    border: 1px solid var(--apple-border);
+    backdrop-filter: blur(28px) saturate(185%);
+    -webkit-backdrop-filter: blur(28px) saturate(185%);
+    box-shadow: var(--apple-specular), 0 10px 32px rgba(0, 0, 0, 0.34);
+  }
+
+  /* Top Bar (Apple Control Center Style) */
+  .top-bar {
+    position: absolute; top: calc(14px + var(--safe-top)); left: calc(16px + var(--safe-left)); right: calc(16px + var(--safe-right));
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  }
+  .brand { pointer-events: auto; display: flex; flex-direction: column; gap: 3px; flex-shrink: 0; transition: opacity 0.4s, transform 0.4s; }
+  .brand-title {
+    font-size: clamp(18px, 2.2vw, 22px); font-weight: 600; letter-spacing: -0.01em;
+    color: var(--label-primary); line-height: 1.15; white-space: nowrap;
+  }
+  .brand-recipient {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.11); border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    color: var(--accent-gold); font-size: 11.5px; font-weight: 500; letter-spacing: 0.02em; width: fit-content; white-space: nowrap;
+  }
+
+  /* Center Apple Dynamic Island Live Blessing Pill (Desktop) */
+  .dynamic-island {
+    position: absolute; left: 50%; top: calc(14px + var(--safe-top)); transform: translateX(-50%);
+    padding: 7px 18px; border-radius: 999px;
+    background: rgba(16, 20, 30, 0.72); border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(28px) saturate(180%); -webkit-backdrop-filter: blur(28px) saturate(180%);
+    box-shadow: var(--apple-specular), 0 8px 26px rgba(0, 0, 0, 0.36);
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 500; color: rgba(255, 246, 224, 0.92);
+    white-space: nowrap; max-width: 44vw; overflow: hidden; text-overflow: ellipsis;
+    pointer-events: auto; cursor: default; transition: opacity 0.4s;
+  }
+  .island-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-gold); box-shadow: 0 0 10px var(--accent-gold); flex-shrink: 0; }
+  @media (max-width: 900px) { .dynamic-island { display: none; } }
+
+  .top-actions { display: flex; align-items: center; gap: 8px; pointer-events: auto; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid var(--apple-border); background: var(--apple-glass);
+    backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+    box-shadow: var(--apple-specular), 0 6px 18px rgba(0, 0, 0, 0.28);
+    color: var(--label-primary); display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: transform 0.18s cubic-bezier(.22,1,.36,1), background 0.2s, border-color 0.2s;
+  }
+  .icon-btn:hover { background: var(--apple-glass-hover); border-color: var(--apple-border-strong); transform: scale(1.05); }
+  .icon-btn:active { transform: scale(0.92); }
+  .icon-btn.active { background: rgba(255, 255, 255, 0.24); border-color: rgba(255, 255, 255, 0.52); color: #ffffff; }
+  .icon-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+  .music-pill {
+    display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 13px 0 10px;
+    border-radius: 999px; border: 1px solid var(--apple-border); background: var(--apple-glass);
+    backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+    box-shadow: var(--apple-specular), 0 6px 18px rgba(0, 0, 0, 0.28);
+    color: var(--label-primary); font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.2s;
+  }
+  .music-pill:hover { background: var(--apple-glass-hover); border-color: var(--apple-border-strong); }
+  .music-pill.playing { background: rgba(255, 255, 255, 0.18); border-color: rgba(255, 255, 255, 0.36); }
+  .eq-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; width: 13px; }
+  .eq-bars span { width: 2.5px; height: 4px; border-radius: 2px; background: var(--accent-gold); }
+  .music-pill.playing .eq-bars span:nth-child(1) { animation: eq 0.9s ease-in-out infinite alternate; }
+  .music-pill.playing .eq-bars span:nth-child(2) { animation: eq 0.65s ease-in-out 0.2s infinite alternate; }
+  .music-pill.playing .eq-bars span:nth-child(3) { animation: eq 0.8s ease-in-out 0.4s infinite alternate; }
+  @keyframes eq { 0% { height: 3px; opacity: 0.65; } 100% { height: 12px; opacity: 1; } }
+  .music-label { max-width: 108px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  @media (max-width: 480px) { .music-label { display: none; } .music-pill { padding: 0 10px; } }
+  @media (max-width: 430px) {
+    .brand-title { font-size: 17px; }
+    .brand-recipient { font-size: 10.5px; padding: 2px 8px; }
+    .top-actions { gap: 6px; }
+    .icon-btn { width: 34px; height: 34px; }
+    .music-pill { height: 34px; }
+  }
+
+  /* Left Compact Apple Status Pills */
+  .status-pills {
+    position: absolute; top: calc(68px + var(--safe-top)); left: calc(16px + var(--safe-left));
+    max-width: calc(100vw - 32px);
+    display: flex; flex-wrap: wrap; gap: 6px; pointer-events: auto; transition: opacity 0.4s;
+  }
+  @media (max-width: 430px) {
+    .status-pills { gap: 4px; top: calc(62px + var(--safe-top)); }
+    .mini-pill { padding: 3.5px 8px; font-size: 10.5px; }
+  }
+  .mini-pill {
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px;
+    background: var(--apple-glass); border: 1px solid var(--apple-border);
+    backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
+    box-shadow: var(--apple-specular);
+    color: var(--label-primary); font-size: 11px; font-weight: 500; cursor: pointer; transition: all 0.2s;
+  }
+  .mini-pill:hover { background: var(--apple-glass-hover); border-color: var(--apple-border-strong); }
+  .mini-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-gold); }
+
+  /* Apple-Style Opening Ceremony Pill */
+  .ignite-wrap {
+    position: absolute; left: 50%; bottom: calc(116px + var(--safe-bottom)); transform: translateX(-50%);
+    pointer-events: auto; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    transition: opacity 0.55s ease, transform 0.55s cubic-bezier(.22,1,.36,1); z-index: 15;
+  }
+  .ignite-wrap.dismissed { opacity: 0; pointer-events: none; transform: translateX(-50%) translateY(14px) scale(0.96); }
+  .ignite-btn {
+    padding: 13px 26px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.44);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(212, 168, 86, 0.34) 100%);
+    backdrop-filter: blur(28px) saturate(190%); -webkit-backdrop-filter: blur(28px) saturate(190%);
+    box-shadow: var(--apple-specular), 0 12px 36px rgba(0, 0, 0, 0.45), 0 0 36px rgba(246, 213, 142, 0.32);
+    color: #ffffff; font-size: 15px; font-weight: 600; letter-spacing: 0.04em;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+    transition: transform 0.18s;
+  }
+  .ignite-btn:hover { transform: scale(1.03); }
+  .ignite-btn:active { transform: scale(0.96); }
+
+  /* Apple Notification Toast */
+  .toast {
+    position: absolute; left: 50%; top: calc(104px + var(--safe-top)); transform: translateX(-50%) translateY(-8px);
+    padding: 8px 18px; border-radius: 999px;
+    background: rgba(24, 29, 42, 0.86); border: 1px solid rgba(255, 255, 255, 0.24);
+    backdrop-filter: blur(28px) saturate(185%); -webkit-backdrop-filter: blur(28px) saturate(185%);
+    box-shadow: var(--apple-specular), 0 12px 34px rgba(0, 0, 0, 0.48);
+    color: #ffffff; font-size: 12.5px; font-weight: 500; white-space: nowrap;
+    max-width: calc(100vw - 28px); overflow: hidden; text-overflow: ellipsis;
+    opacity: 0; pointer-events: none; transition: opacity 0.32s, transform 0.32s cubic-bezier(.22,1,.36,1); z-index: 38;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (min-width: 901px) {
+    .toast { left: calc(16px + var(--safe-left)); top: calc(106px + var(--safe-top)); transform: translateY(-6px); }
+    .toast.show { transform: translateY(0); }
+    body.in-portal .toast { left: 50%; top: calc(18px + var(--safe-top)); transform: translateX(-50%) translateY(-6px); }
+    body.in-portal .toast.show { transform: translateX(-50%) translateY(0); }
+  }
+
+  /* Bottom Apple Liquid Glass Dock + ALWAYS-VISIBLE Persistent Operation Guide */
+  .dock-wrap {
+    position: absolute; left: 50%; bottom: calc(14px + var(--safe-bottom)); transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    width: max-content; max-width: calc(100vw - 16px); pointer-events: auto;
+    transition: opacity 0.4s, transform 0.4s cubic-bezier(.22,1,.36,1);
+  }
+
+  /* Persistent Always-Visible Controls Legend (NEVER auto-hides!) */
+  .persistent-guide {
+    display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px;
+    padding: 6px 14px; border-radius: 999px;
+    background: rgba(18, 23, 35, 0.62); border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+    box-shadow: var(--apple-specular), 0 6px 20px rgba(0, 0, 0, 0.32);
+    font-size: 11px; color: var(--label-secondary); max-width: calc(100vw - 20px);
+  }
+  .guide-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .kbd {
+    padding: 1px 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.14);
+    border: 0.5px solid rgba(255, 255, 255, 0.25); color: #ffffff; font-size: 10.5px; font-weight: 500;
+  }
+  .guide-mobile { display: none; }
+  @media (max-width: 720px) {
+    .guide-desktop { display: none; }
+    .guide-mobile { display: inline; font-size: 10.5px; color: rgba(255, 255, 255, 0.86); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .persistent-guide { padding: 5px 12px; }
+  }
+
+  /* Contextual Apple Control Center Popover Trays */
+  .tray {
+    display: none; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 22px;
+    background: var(--apple-glass-deep); border: 1px solid var(--apple-border);
+    backdrop-filter: blur(32px) saturate(190%); -webkit-backdrop-filter: blur(32px) saturate(190%);
+    box-shadow: var(--apple-specular), 0 20px 50px rgba(0, 0, 0, 0.56);
+    max-width: calc(100vw - 20px); animation: trayIn 0.24s cubic-bezier(.22,1,.36,1);
+  }
+  .tray.open { display: flex; }
+  @keyframes trayIn { from { opacity: 0; transform: translateY(10px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .tray-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; }
+  .tray-label { font-size: 10.5px; font-weight: 600; color: var(--label-tertiary); margin-right: 4px; letter-spacing: 0.04em; }
+  .chip {
+    padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.07); color: var(--label-primary); font-size: 12px; font-weight: 500;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.18s; white-space: nowrap;
+  }
+  .chip:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.30); }
+  .chip.active { background: rgba(255, 255, 255, 0.24); border-color: rgba(255, 255, 255, 0.56); color: #ffffff; box-shadow: 0 2px 12px rgba(255, 255, 255, 0.14); }
+  .swatch { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.5); }
+  .decor-hint { font-size: 11px; color: var(--accent-gold); text-align: center; }
+  .music-credit { font-size: 10px; color: var(--label-tertiary); text-align: center; }
+
+  /* Apple visionOS Floating Pill Dock */
+  .dock {
+    display: flex; align-items: center; gap: 3px; padding: 5px 6px; border-radius: 999px;
+    background: var(--apple-glass); border: 1px solid var(--apple-border);
+    backdrop-filter: blur(30px) saturate(190%); -webkit-backdrop-filter: blur(30px) saturate(190%);
+    box-shadow: var(--apple-specular), 0 14px 40px rgba(0, 0, 0, 0.48);
+  }
+  .dock-btn {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5px;
+    min-width: 56px; padding: 7px 9px; border-radius: 999px; border: 1px solid transparent;
+    background: transparent; color: rgba(255, 255, 255, 0.86); font-size: 10.5px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s cubic-bezier(.22,1,.36,1);
+  }
+  .dock-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .dock-btn:hover { background: rgba(255, 255, 255, 0.12); color: #ffffff; transform: translateY(-1px); }
+  .dock-btn:active { transform: scale(0.92); }
+  .dock-btn.active { background: rgba(255, 255, 255, 0.22); border-color: rgba(255, 255, 255, 0.42); color: #ffffff; }
+  @media (max-width: 400px) { .dock-btn { min-width: 48px; padding: 6px 5px; font-size: 9.8px; } }
+
+  /* ========================================================================
+   * 5-LAYER CONTINUOUS 3D VOYAGE HUD (Apple visionOS Style)
+   * ======================================================================== */
+  .portal-hud { position: fixed; inset: 0; pointer-events: none; z-index: 20; opacity: 0; transition: opacity 0.45s ease; }
+  .portal-hud.visible { opacity: 1; }
+  .portal-hud.visible .portal-top, .portal-hud.visible .portal-bottom { pointer-events: auto; }
+
+  .portal-top {
+    position: absolute; top: calc(16px + var(--safe-top)); left: calc(16px + var(--safe-left)); right: calc(16px + var(--safe-right));
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  }
+  .portal-meta {
+    padding: 11px 16px; border-radius: 20px; background: var(--apple-glass); border: 1px solid var(--apple-border);
+    backdrop-filter: blur(28px) saturate(185%); -webkit-backdrop-filter: blur(28px) saturate(185%);
+    box-shadow: var(--apple-specular), 0 10px 30px rgba(0, 0, 0, 0.36); max-width: 360px;
+  }
+  .portal-en { font-size: 10px; font-weight: 600; letter-spacing: 0.14em; color: var(--accent-gold); text-transform: uppercase; }
+  .portal-title { font-size: 19px; font-weight: 600; color: #ffffff; margin: 2px 0 4px; letter-spacing: -0.01em; }
+  .portal-desc { font-size: 12px; line-height: 1.5; color: var(--label-secondary); }
+
+  .portal-nav-btns { display: flex; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
+  .portal-pill-btn {
+    padding: 8px 14px; border-radius: 999px; border: 1px solid var(--apple-border);
+    background: var(--apple-glass); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+    box-shadow: var(--apple-specular); color: #ffffff; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.2s; white-space: nowrap;
+  }
+  .portal-pill-btn:hover { background: var(--apple-glass-hover); border-color: var(--apple-border-strong); }
+  .portal-pill-btn.active { background: rgba(255, 255, 255, 0.24); border-color: rgba(255, 255, 255, 0.56); }
+
+  .portal-bottom {
+    position: absolute; left: 50%; bottom: calc(16px + var(--safe-bottom)); transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: calc(100vw - 20px);
+  }
+  .depth-bar {
+    display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 999px;
+    background: var(--apple-glass-deep); border: 1px solid var(--apple-border);
+    backdrop-filter: blur(28px) saturate(185%); -webkit-backdrop-filter: blur(28px) saturate(185%);
+    box-shadow: var(--apple-specular), 0 10px 30px rgba(0, 0, 0, 0.42);
+    color: #ffffff; font-size: 12px; font-weight: 500; max-width: 100%;
+  }
+  .depth-bar input[type="range"] { width: clamp(120px, 30vw, 240px); accent-color: #f6d58e; cursor: pointer; }
+  .portal-switcher {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 6px 10px;
+    border-radius: 999px; background: var(--apple-glass); border: 1px solid var(--apple-border);
+    backdrop-filter: blur(28px) saturate(185%); -webkit-backdrop-filter: blur(28px) saturate(185%);
+    box-shadow: var(--apple-specular); max-width: 100%;
+  }
+  .flower-bar {
+    display: none; flex-wrap: wrap; justify-content: center; gap: 5px; padding: 6px 10px;
+    border-radius: 999px; background: rgba(18, 24, 36, 0.78); border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(28px) saturate(185%); -webkit-backdrop-filter: blur(28px) saturate(185%);
+    box-shadow: var(--apple-specular), 0 8px 24px rgba(0, 0, 0, 0.38); max-width: 100%;
+  }
+  .flower-bar.visible { display: flex; }
+  @media (max-width: 640px) {
+    body.in-portal .toast { top: calc(128px + var(--safe-top)); }
+    .portal-top { flex-direction: column; align-items: stretch; gap: 8px; }
+    .portal-meta { max-width: 100%; padding: 8px 13px; }
+    .portal-title { font-size: 16px; }
+    .portal-desc { display: none; }
+    .portal-nav-btns { justify-content: flex-start; gap: 6px; }
+    .portal-pill-btn { padding: 6px 11px; font-size: 11px; }
+    .portal-switcher { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 6px 8px; }
+    .portal-switcher::-webkit-scrollbar { display: none; }
+  }
+
+  /* Apple Sheet / Dialog Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(4, 8, 18, 0.68); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 40;
+    opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+  }
+  .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+  .modal-card {
+    position: relative; width: 100%; max-width: 396px; max-height: 86dvh; overflow-y: auto; border-radius: 28px;
+    background: rgba(24, 29, 42, 0.92); border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(36px) saturate(190%); -webkit-backdrop-filter: blur(36px) saturate(190%);
+    box-shadow: var(--apple-specular), 0 32px 80px rgba(0, 0, 0, 0.68);
+    padding: 24px 22px 22px; color: var(--label-primary);
+    transform: translateY(14px) scale(0.96); transition: transform 0.28s cubic-bezier(.22,1,.36,1);
+    -webkit-overflow-scrolling: touch;
+  }
+  .modal-backdrop.open .modal-card { transform: translateY(0) scale(1); }
+  .modal-close {
+    position: absolute; top: 14px; right: 14px; width: 30px; height: 30px; border-radius: 50%;
+    border: none; background: rgba(255, 255, 255, 0.12); color: rgba(255, 255, 255, 0.85);
+    display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 16px; transition: background 0.2s;
+  }
+  .modal-close:hover { background: rgba(255, 255, 255, 0.22); }
+  .modal-eyebrow { font-size: 10.5px; font-weight: 600; letter-spacing: 0.16em; color: var(--accent-gold); text-transform: uppercase; margin-bottom: 4px; }
+  .modal-title { font-size: 20px; font-weight: 600; color: #ffffff; margin: 0 0 14px; letter-spacing: -0.01em; }
+  .field-label { display: block; font-size: 12px; font-weight: 500; color: var(--label-secondary); margin: 12px 0 6px; }
+  .input, .textarea {
+    width: 100%; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(10, 14, 24, 0.56); color: #ffffff; font-family: var(--sf); font-size: 14px;
+    padding: 11px 13px; outline: none; user-select: text; -webkit-user-select: text;
+  }
+  .input:focus, .textarea:focus { border-color: rgba(255, 255, 255, 0.5); background: rgba(10, 14, 24, 0.78); }
+  .textarea { resize: none; min-height: 78px; line-height: 1.55; }
+  .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .preset-btn { padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.08); color: rgba(255, 255, 255, 0.9); font-size: 11.5px; cursor: pointer; }
+  .primary-btn {
+    width: 100%; margin-top: 16px; padding: 12px 18px; border-radius: 999px; border: none;
+    background: #ffffff; color: #0c1018; font-weight: 600; font-size: 14.5px; cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); transition: transform 0.16s, opacity 0.2s;
+  }
+  .primary-btn:hover { opacity: 0.92; }
+  .primary-btn:active { transform: scale(0.98); }
+  .secondary-btn {
+    width: 100%; margin-top: 10px; padding: 11px 16px; border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.10); color: #ffffff; font-size: 13.5px; font-weight: 500; cursor: pointer;
+  }
+  .wax-seal {
+    width: 48px; height: 48px; margin: 0 auto 14px; border-radius: 50%;
+    background: linear-gradient(145deg, #f5d384 0%, #c68d34 100%);
+    box-shadow: 0 8px 24px rgba(245, 211, 132, 0.35);
+    display: flex; align-items: center; justify-content: center; color: #1a1204; font-weight: 700; font-size: 19px;
+  }
+  .card-quote { font-size: 16.5px; line-height: 1.75; text-align: center; color: #ffffff; margin: 10px 4px 16px; white-space: pre-wrap; word-break: break-word; }
+  .card-author { text-align: right; font-size: 12.5px; color: var(--accent-gold); padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+  .postcard-img-wrap { width: 100%; border-radius: 16px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.22); background: #040814; }
+  .postcard-img-wrap img { width: 100%; height: auto; display: block; -webkit-touch-callout: default; user-select: auto; }
+  .postcard-tip { margin-top: 10px; text-align: center; font-size: 11.5px; color: var(--label-secondary); }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<div class="vignette"></div>
+
+<!-- Apple Notification Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Main Christmas Tree UI Layer -->
+<div class="ui-layer" id="uiLayer">
+  <div id="mainTreeChrome">
+    <!-- Top Header -->
+    <div class="top-bar">
+      <div class="brand hide-in-zen">
+        <div class="brand-title">萨兰雪镇 · 圣诞夜</div>
+        <div class="brand-recipient visible" id="recipientBadge">✦ 致好友 王荣嘉 · Merry Christmas</div>
+      </div>
+
+      <!-- Apple Dynamic Island Live Blessing Ticker (Desktop) -->
+      <div class="dynamic-island hide-in-zen">
+        <span class="island-dot"></span>
+        <span id="blessingTickerText">致朋友 王荣嘉 · 圣诞快乐！愿你新的一年自由闪耀、惊喜不断</span>
+      </div>
+
+      <div class="top-actions">
+        <button class="music-pill hide-in-zen" id="musicBtn" title="切换圣诞背景音乐">
+          <span class="eq-bars"><span></span><span></span><span></span></span>
+          <span class="music-label" id="musicLabel">背景音乐</span>
+        </button>
+        <button class="icon-btn hide-in-zen" id="postcardBtn" title="生成致王荣嘉圣诞贺卡">
+          <svg viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h2l1.4-2h5.2L16 5h2a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7z"/><circle cx="12" cy="12.5" r="3.5"/></svg>
+        </button>
+        <button class="icon-btn hide-in-zen" id="shareBtn" title="定制分享链接">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>
+        </button>
+        <button class="icon-btn" id="zenBtn" title="沉浸观赏模式">
+          <svg viewBox="0 0 24 24"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Status Pills -->
+    <div class="status-pills hide-in-zen">
+      <div class="mini-pill" id="giftCounterPill"><span class="dot"></span><span id="giftCounterText">礼盒 0/5</span></div>
+      <div class="mini-pill" id="wishCounterPill"><span class="dot" style="background:#ff9db2"></span><span id="wishCounterText">祝福 8</span></div>
+      <div class="mini-pill" id="santaReplayPill" style="border-color:rgba(246,213,142,0.42);color:#ffeab8"><span class="dot" style="background:#ff5c72"></span><span>召唤圣诞老人</span></div>
+      <div class="mini-pill" id="autoRotatePill"><span id="autoRotateText">自转 · 开</span></div>
+    </div>
+
+    <!-- Opening Ceremony CTA -->
+    <div class="ignite-wrap" id="igniteWrap">
+      <button class="ignite-btn" id="igniteBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
+        <span>点亮萨兰雪镇 · 致朋友王荣嘉</span>
+      </button>
+    </div>
+
+    <!-- Bottom Dock + Always-Visible Persistent Guide -->
+    <div class="dock-wrap hide-in-zen">
+      <!-- Theme & Lighting Tray -->
+      <div class="tray" id="themeTray">
+        <div class="tray-row">
+          <span class="tray-label">雪夜</span>
+          <button class="chip active" data-theme="aurora"><span class="swatch" style="background:linear-gradient(135deg,#1d6b4c,#f2cc7c)"></span>萨兰极光</button>
+          <button class="chip" data-theme="snowladen"><span class="swatch" style="background:linear-gradient(135deg,#ffffff,#8bc4e8)"></span>厚雪萨兰</button>
+          <button class="chip" data-theme="crystal"><span class="swatch" style="background:linear-gradient(135deg,#7cc6ff,#eef8ff)"></span>冰雪琉璃</button>
+          <button class="chip" data-theme="velvet"><span class="swatch" style="background:linear-gradient(135deg,#b078f0,#f7cfa6)"></span>繁花暮紫</button>
+          <button class="chip" data-theme="stardust"><span class="swatch" style="background:linear-gradient(135deg,#ffd978,#4be4d8)"></span>星尘幻境</button>
+        </div>
+        <div class="tray-row">
+          <span class="tray-label">灯效</span>
+          <button class="chip active" data-light="breathe">呼吸流光</button>
+          <button class="chip" data-light="spiral">螺旋追光</button>
+          <button class="chip" data-light="music">音律律动</button>
+          <button class="chip" data-light="warm">暖烛常亮</button>
+        </div>
+      </div>
+
+      <!-- Decorate Tray -->
+      <div class="tray" id="decorTray">
+        <div class="decor-hint" id="decorHint">轻触旋转中的树身即可亲手挂上饰品，或用星光画笔勾勒灯带</div>
+        <div class="tray-row">
+          <button class="chip active" data-tool="bauble_ruby"><span class="swatch" style="background:#d93246"></span>红宝石球</button>
+          <button class="chip" data-tool="bauble_gold"><span class="swatch" style="background:#f0c364"></span>鎏金玻璃球</button>
+          <button class="chip" data-tool="bell"><span class="swatch" style="background:#eab448"></span>圣诞金铃</button>
+          <button class="chip" data-tool="crystal"><span class="swatch" style="background:#9cdfff"></span>冰晶吊坠</button>
+          <button class="chip" data-tool="bow"><span class="swatch" style="background:#c4283c"></span>丝绒蝴蝶结</button>
+          <button class="chip" data-tool="stardust_brush"><span class="swatch" style="background:linear-gradient(135deg,#fff3b0,#ffba52)"></span>星光画笔</button>
+        </div>
+        <div class="tray-row">
+          <button class="chip" id="undoDecorBtn">撤销上一枚</button>
+          <button class="chip" id="clearDecorBtn">清空自装饰品</button>
+          <button class="chip active" id="doneDecorBtn">完成装扮</button>
+        </div>
+      </div>
+
+      <!-- Studio Music Selector Tray -->
+      <div class="tray" id="musicTray">
+        <div class="tray-row">
+          <span class="tray-label">曲目</span>
+          <button class="chip active" data-track="0">冬日星愿交响</button>
+          <button class="chip" data-track="1">祝你圣诞快乐</button>
+          <button class="chip" data-track="2">铃儿响叮当·舒缓</button>
+          <button class="chip" data-track="3">平安夜·钢琴</button>
+        </div>
+        <div class="tray-row">
+          <button class="chip" id="muteToggleBtn">暂停音乐</button>
+          <button class="chip" id="uploadMusicBtn">导入本地音乐</button>
+          <input type="file" id="customAudioInput" accept="audio/*" style="display:none" />
+        </div>
+        <div class="music-credit">Studio BGM: Kevin MacLeod (incompetech.com) · CC BY 4.0</div>
+      </div>
+
+      <!-- Creative Fireworks Style Tray (爆头散花 / 满天星 / 小狗 / 小猫 / 熊猫 / 专属字形) -->
+      <div class="tray" id="fireworkTray">
+        <div class="tray-row">
+          <span class="tray-label">样式</span>
+          <button class="chip active" data-fw="crown">✦ 爆头散花</button>
+          <button class="chip" data-fw="starry">满天星雨</button>
+          <button class="chip" data-fw="puppy">小狗烟花</button>
+          <button class="chip" data-fw="kitten">小猫烟花</button>
+          <button class="chip" data-fw="panda">熊猫烟花</button>
+        </div>
+        <div class="tray-row">
+          <span class="tray-label">字形</span>
+          <button class="chip" data-fw="word_christmas">「圣诞快乐」</button>
+          <button class="chip" id="fwNameChip" data-fw="word_name">「王荣嘉」</button>
+          <button class="chip" id="fwPhraseChip" data-fw="word_phrase">「万事胜意」</button>
+          <button class="chip" data-fw="grand">盛典齐放</button>
+          <button class="chip active" data-fw="autotoggle">连放·开</button>
+        </div>
+      </div>
+
+      <!-- ALWAYS-VISIBLE Persistent Controls Legend (Never auto-hides!) -->
+      <div class="persistent-guide" id="persistentGuide">
+        <span class="guide-item guide-desktop"><span class="kbd">左键树身</span> 抖落积雪</span>
+        <span class="guide-item guide-desktop"><span class="kbd">长按左键</span> 摇动圣诞树</span>
+        <span class="guide-item guide-desktop"><span class="kbd">点夜空 / 烟花</span> 爆头散花·小狗·小猫·熊猫·满天星</span>
+        <span class="guide-item guide-desktop"><span class="kbd">右键</span> 碎片化 · 走进山坡铁塔与独立繁花花园</span>
+        <span class="guide-mobile">点树抖雪 · 点「烟花」放小狗/小猫/熊猫/满天星 · 点「星境」赏独立繁花</span>
+      </div>
+
+      <!-- Apple Liquid Glass Floating Dock -->
+      <div class="dock">
+        <button class="dock-btn" id="themeDockBtn">
+          <svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
+          <span>雪境</span>
+        </button>
+        <button class="dock-btn" id="scatterDockBtn" title="右键散开树体碎片，进入 5 重连续 3D 世界">
+          <svg viewBox="0 0 24 24"><polygon points="12 2 19 8.5 16 21 8 21 5 8.5 12 2"/><path d="M12 2v19M5 8.5h14"/></svg>
+          <span id="scatterDockLabel">星境</span>
+        </button>
+        <button class="dock-btn" id="wishDockBtn">
+          <svg viewBox="0 0 24 24"><path d="M12 2l2.6 6.6L21.5 9l-5.3 4.5 1.7 6.9L12 16.7 6.1 20.4l1.7-6.9L2.5 9l6.9-.4z"/></svg>
+          <span>祝福</span>
+        </button>
+        <button class="dock-btn" id="decorDockBtn">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="7"/><path d="M10 7V5a2 2 0 0 1 4 0v2"/><path d="M9 12.5c.8-1 2.2-1.5 3.5-1.5"/></svg>
+          <span>装扮</span>
+        </button>
+        <button class="dock-btn" id="shakeDockBtn">
+          <svg viewBox="0 0 24 24"><path d="M12 2v20M4.9 4.9l14.2 14.2M2 12h20M4.9 19.1L19.1 4.9"/></svg>
+          <span>摇雪</span>
+        </button>
+        <button class="dock-btn" id="fireworkDockBtn">
+          <svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="2.2"/></svg>
+          <span>烟花</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 5-LAYER CONTINUOUS 3D VOYAGE HUD -->
+<div class="portal-hud" id="portalHud">
+  <div class="portal-top">
+    <div class="portal-meta">
+      <div class="portal-en" id="portalEn">LAYER 01 · 3D NORWAY FJORD</div>
+      <div class="portal-title" id="portalTitle">挪威 · 极光雪谷</div>
+      <div class="portal-desc" id="portalDesc"></div>
+    </div>
+    <div class="portal-nav-btns">
+      <button class="portal-pill-btn" id="portalPostcardBtn">拍明信片</button>
+      <button class="portal-pill-btn" id="backToShardsBtn">✦ 返回碎片</button>
+      <button class="portal-pill-btn" id="backToTreeBtn">重聚圣诞树</button>
+    </div>
+  </div>
+
+  <div class="portal-bottom">
+    <div class="flower-bar" id="flowerBar">
+      <button class="chip active" data-flower="overview">全景六花</button>
+      <button class="chip" data-flower="tulip">郁金香</button>
+      <button class="chip" data-flower="violet">紫罗兰</button>
+      <button class="chip" data-flower="lily">白百合</button>
+      <button class="chip" data-flower="rose">香槟玫瑰</button>
+      <button class="chip" data-flower="sakura">吉野樱</button>
+      <button class="chip" data-flower="hydrangea">雾蓝绣球</button>
+    </div>
+    <div class="persistent-guide">
+      <span class="guide-item guide-desktop"><span class="kbd">持续滑动滚轮</span> 连续穿越 5 重精细 3D 世界</span>
+      <span class="guide-item guide-desktop"><span class="kbd">繁花花园</span> 点任意独立花朵放大特写，再点一下优雅绽放</span>
+      <span class="guide-item guide-desktop"><span class="kbd">移动鼠标</span> 3D 环视</span>
+      <span class="guide-mobile">拖动滑块穿越 5 重 3D 世界 · 点任意独立花朵特写绽放</span>
+    </div>
+    <div class="depth-bar">
+      <span>3D 穿行进度</span>
+      <input type="range" id="depthSlider" min="0" max="100" value="4" />
+      <button class="chip" id="autoDollyBtn" style="padding:4px 10px;font-size:11px">自动穿越</button>
+    </div>
+    <div class="portal-switcher" id="portalSwitcher">
+      <button class="chip active" data-portal="norway">① 极光雪谷</button>
+      <button class="chip" data-portal="arctic">② 花莲灯塔</button>
+      <button class="chip" data-portal="paris">③ 山坡铁塔</button>
+      <button class="chip" data-portal="flowers">④ 独立繁花</button>
+      <button class="chip" data-portal="cosmos">⑤ 星耀祝愿</button>
+    </div>
+  </div>
+</div>
+
+<!-- Wish Composer Modal -->
+<div class="modal-backdrop" id="wishModal">
+  <div class="modal-card">
+    <button class="modal-close" data-close="wishModal">×</button>
+    <div class="modal-eyebrow">CHRISTMAS WISH</div>
+    <h3 class="modal-title" id="wishModalTitle">给王荣嘉再挂一枚祝福</h3>
+    <label class="field-label">挑选祝福挂饰</label>
+    <div class="tray-row" style="justify-content:flex-start" id="wishCraftRow">
+      <button class="chip active" data-craft="lantern">星光提灯</button>
+      <button class="chip" data-craft="bauble_ruby">红丝绒球</button>
+      <button class="chip" data-craft="bauble_gold">鎏金星球</button>
+      <button class="chip" data-craft="crystal">冰晶吊坠</button>
+      <button class="chip" data-craft="bell">祈愿金铃</button>
+    </div>
+    <label class="field-label" for="wishTextInput">写下新的圣诞祝福</label>
+    <textarea class="textarea" id="wishTextInput" maxlength="90" placeholder="写给王荣嘉的新祝福…"></textarea>
+    <div class="preset-row">
+      <button class="preset-btn" data-preset="王荣嘉，圣诞快乐！愿你新的一年好运爆棚、万事胜意！">暖冬顺遂</button>
+      <button class="preset-btn" data-preset="祝朋友王荣嘉自由明媚，每天都有值得开心的小惊喜！">平安喜乐</button>
+      <button class="preset-btn" data-preset="新的一年继续保持热爱，祝你顺风顺水、闪闪发光！">圣诞快乐</button>
+    </div>
+    <label class="field-label" for="wishAuthorInput">署名（选填）</label>
+    <input class="input" id="wishAuthorInput" maxlength="20" placeholder="你的名字" />
+    <button class="primary-btn" id="submitWishBtn">放飞祝福挂上树梢</button>
+  </div>
+</div>
+
+<!-- Card Reader Modal -->
+<div class="modal-backdrop" id="cardModal">
+  <div class="modal-card" style="text-align:center">
+    <button class="modal-close" data-close="cardModal">×</button>
+    <div class="wax-seal" id="cardSeal">嘉</div>
+    <div class="modal-eyebrow" id="cardEyebrow">CELESTIAL BLESSING</div>
+    <h3 class="modal-title" id="cardTitle" style="margin-bottom:8px">星梢祝福</h3>
+    <div class="card-quote" id="cardBody"></div>
+    <div class="card-author" id="cardAuthor"></div>
+    <button class="secondary-btn" data-close="cardModal" style="margin-top:16px">收好这份冬日暖意</button>
+  </div>
+</div>
+
+<!-- Share Modal -->
+<div class="modal-backdrop" id="shareModal">
+  <div class="modal-card">
+    <button class="modal-close" data-close="shareModal">×</button>
+    <div class="modal-eyebrow">BESPOKE CHRISTMAS 2026</div>
+    <h3 class="modal-title">保存或分享这份圣诞夜奇境</h3>
+    <p style="margin:0 0 10px;font-size:12.5px;line-height:1.6;color:var(--label-secondary)">
+      可以把你挂上树梢的新祝福一起生成专属链接，或截图留念这份 2026 圣诞奇境：
+    </p>
+    <label class="field-label" for="shareToInput">收件人称呼</label>
+    <input class="input" id="shareToInput" maxlength="20" value="王荣嘉" />
+    <label class="field-label" for="shareFromInput">你的署名（选填）</label>
+    <input class="input" id="shareFromInput" maxlength="20" placeholder="例如：你的好朋友" />
+    <label class="field-label" for="shareUrlOutput">专属圣诞树链接</label>
+    <input class="input" id="shareUrlOutput" readonly style="font-size:12px;color:var(--accent-gold)" />
+    <button class="primary-btn" id="copyShareBtn">复制专属链接</button>
+  </div>
+</div>
+
+<!-- Postcard Preview Modal -->
+<div class="modal-backdrop" id="postcardModal">
+  <div class="modal-card">
+    <button class="modal-close" data-close="postcardModal">×</button>
+    <div class="modal-eyebrow">HOLIDAY POSTCARD</div>
+    <h3 class="modal-title" id="postcardModalTitle">致王荣嘉 · 2026 圣诞贺卡</h3>
+    <div class="postcard-img-wrap"><img id="postcardImg" alt="2026 圣诞树纪念贺卡" /></div>
+    <div class="postcard-tip">iPhone / 微信请长按上方图片保存到相册</div>
+    <button class="primary-btn" id="downloadPostcardBtn">下载高清贺卡 PNG</button>
+  </div>
+</div>
+
+<script>
+// Bulletproof iOS Safari (<15.4) & Android WeChat WebView Canvas roundRect polyfill!
+(function(){
+  if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+    CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, radii) {
+      var r = Array.isArray(radii) ? (radii[0] || 0) : (radii || 0);
+      if (w < 0) { x += w; w = -w; }
+      if (h < 0) { y += h; h = -h; }
+      r = Math.max(0, Math.min(r, w / 2, h / 2));
+      this.moveTo(x + r, y);
+      this.arcTo(x + w, y, x + w, y + h, r);
+      this.arcTo(x + w, y + h, x, y + h, r);
+      this.arcTo(x, y + h, x, y, r);
+      this.arcTo(x, y, x + w, y, r);
+      this.closePath();
+      return this;
+    };
+  }
+})();
+</script>
+<script src="js/profiles.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/models.js"></script>
+<script src="js/fireworks.js"></script>
+<script src="js/portals.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
